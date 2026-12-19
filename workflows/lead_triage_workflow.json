@@ -1,0 +1,266 @@
+{
+  "name": "AI lead triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "0c612da9-59f0-4208-8f20-19ff1098b27f",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a5bc46ec-2b7b-4389-b223-0ac89b6f834b",
+      "name": "Webhook",
+      "webhookId": "0c612da9-59f0-4208-8f20-19ff1098b27f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a4c75d1c-990a-47e9-9270-35d674350614",
+              "leftValue": "={{ $json.body.priority }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "be6bdb96-43a8-4e97-b2d4-4d6161843f0e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🚨 NEW HIGH-PRIORITY LEAD!\n\nClient: {{ $json.body.client_name }} ({{ $json.body.company }})\nCity: {{ $json.body.city }}\nBudget: ${{ $json.body.estimated_budget_usd }}\nPhone: {{ $json.body.phone }}\n\nProblem: {{ $json.body.core_problem }}\nWhy High: {{ $json.body.priority_reason }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "f64da3d2-89d8-4d53-9a48-239b92b5595d",
+      "name": "Send a text message",
+      "webhookId": "6dd6f39b-88ff-4704-a2f9-cb2e08a7ea90",
+      "credentials": {
+        "telegramApi": {
+          "id": "hkuVtLY5PMcahbKh",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2111670282,
+          "mode": "list",
+          "cachedResultName": "Untitled",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Client": "={{ $json.body.client_name }}",
+            "Company": "={{ $json.body.company }}",
+            "City": "={{ $json.body.city }}",
+            "Budget": "={{ $json.body.estimated_budget_usd }}",
+            "Phone": "={{ $json.body.phone }}",
+            "Priority": "={{ $json.body.priority }}",
+            "Problem": "={{ $json.body.core_problem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Client",
+              "displayName": "Client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Problem",
+              "displayName": "Problem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        -144
+      ],
+      "id": "b55122cc-379a-410e-8440-758045898c37",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HcsBiPaDAwrbygDJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $json.body.company }} — Automation Inquiry",
+        "message": "=Hi {{ $json.body.client_name }},\n\nThanks for reaching out about {{ $json.body.core_problem }}. \n\nBased on your target budget of ${{ $json.body.estimated_budget_usd }}, I'd love to map out a quick solution and timeline with you. Are you free for a 15-minute call tomorrow?  \n\nBest,\nHarshit",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        -256
+      ],
+      "id": "e654bffb-e144-423a-b511-547ece883f41",
+      "name": "Create a draft",
+      "webhookId": "bd0c7215-d431-47ec-a5e0-d113b458b99f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BKTyMgdj5l2e3LrM",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "47891e7b-08f5-4899-bdff-30264d98fb95",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee236bc7d98f0172cc11963c1dd1ffc57371e04fba41cdb7734d6d296cb54c0d"
+  },
+  "nodeGroups": [],
+  "id": "vkM04mUrEqRc2FA0",
+  "tags": []
+}
